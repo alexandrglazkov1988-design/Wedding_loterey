@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Свадебная Лотерея Сертификатов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: #ffffff;
+            font-family: 'Cormorant Garamond', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ====== EUCALYPTUS LEAVES ====== */
+        .leaf { position: fixed; pointer-events: none; z-index: 0; opacity: 0.7; }
+        .leaf-tl { top: -30px; left: -30px; transform: rotate(0deg) scale(1.3); }
+        .leaf-tr { top: -30px; right: -30px; transform: rotate(60deg) scale(1.2); }
+        .leaf-bl { bottom: -30px; left: -30px; transform: rotate(-30deg) scale(1.1); }
+        .leaf-br { bottom: -30px; right: -30px; transform: rotate(120deg) scale(1.3); }
+        .leaf-ml { top: 40%; left: -50px; transform: rotate(-15deg) scale(0.9); }
+        .leaf-mr { top: 35%; right: -50px; transform: rotate(160deg) scale(0.9); }
+
+        /* ====== TITLE ====== */
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            color: #2d5a3d;
+            text-align: center;
+            margin: 40px 0 0;
+            font-size: 4.5rem;
+            font-weight: 400;
+            z-index: 1;
+            position: relative;
+        }
+
+        .from-line {
+            font-family: 'Great Vibes', cursive;
+            color: #8a9a7a;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            font-weight: 400;
+            z-index: 1;
+            position: relative;
+        }
+
+        .counter {
+            color: #8a9a7a;
+            font-size: 0.95rem;
+            font-style: italic;
+            text-align: center;
+            margin-bottom: 35px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .counter span { color: #2d5a3d; font-weight: 600; font-style: normal; }
+
+        /* ====== GAME BOARD ====== */
+        .game-board {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .header-row {
+            display: flex;
+            gap: 6px;
+            margin-left: 53px;
+        }
+
+        .header-cell {
+            width: 105px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d5a3d;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .board-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .row-number {
+            width: 53px;
+            height: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d5a3d;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .cell {
+            width: 105px;
+            height: 84px;
+            background: linear-gradient(145deg, #f9f7f2, #f0ede4);
+            border: 2px solid #c5b896;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(45,90,61,0.08);
+        }
+
+        .cell:hover {
+            transform: translateY(-4px);
+            border-color: #2d5a3d;
+            box-shadow: 0 6px 20px rgba(45,90,61,0.15);
+            background: linear-gradient(145deg, #ffffff, #f5f2eb);
+        }
+
+        .cell-label {
+            color: #2d5a3d;
+            font-weight: 600;
+            font-size: 1.3rem;
+            z-index: 1;
+        }
+
+        .cell.opened {
+            background: #e8efe6;
+            border-color: #8aab7e;
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        .cell.opened:hover {
+            transform: none;
+            box-shadow: 0 2px 8px rgba(45,90,61,0.08);
+        }
+
+        .cell.opened .cell-label {
+            color: #5a7a4a;
+            font-size: 0.85rem;
+            text-align: center;
+            line-height: 1.2;
+            font-style: italic;
+        }
+
+        /* ====== STATS ====== */
+        .btn-new-game {
+            padding: 12px 30px;
+            font-size: 0.95rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            background: #2d5a3d;
+            color: #f5f2eb;
+            border: 2px solid #2d5a3d;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .btn-new-game:hover {
+            background: transparent;
+            color: #2d5a3d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(45,90,61,0.15);
+        }
+
+        /* ====== DIVIDER ====== */
+        .divider {
+            width: 500px;
+            max-width: 90%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #c5b896, transparent);
+            margin: 45px 0 40px;
+            z-index: 1;
+            position: relative;
+        }
+
+        /* ====== PERSONAL BLOCKS ====== */
+        .personal-label {
+            font-family: 'Great Vibes', cursive;
+            color: #b8965a;
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 25px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .personal-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            z-index: 1;
+            position: relative;
+        }
+
+        .personal-cell {
+            width: 105px;
+            height: 84px;
+            background: linear-gradient(145deg, #f5edd8, #ede3c8);
+            border: 2px solid #b8965a;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(184,150,90,0.15);
+            padding: 6px;
+        }
+
+        .personal-cell:hover {
+            transform: translateY(-4px);
+            border-color: #8a6e3a;
+            box-shadow: 0 6px 20px rgba(184,150,90,0.3);
+            background: linear-gradient(145deg, #faf3e2, #f0e6d0);
+        }
+
+        .personal-cell-label {
+            color: #6b5220;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-align: center;
+            line-height: 1.25;
+            z-index: 1;
+        }
+
+        /* ====== MODAL ====== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .certificate-modal {
+            background: #faf8f3;
+            max-width: 580px;
+            width: 92%;
+            border-radius: 4px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+            overflow: hidden;
+        }
+
+        .cert-border {
+            border: 3px solid #b8965a;
+            margin: 12px;
+            padding: 35px 30px 30px;
+            position: relative;
+        }
+
+        .cert-border::before {
+            content: '';
+            position: absolute;
+            top: 4px; left: 4px; right: 4px; bottom: 4px;
+            border: 1px solid #d4c4a0;
+            pointer-events: none;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.5) rotate(-3deg); }
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        .cert-header {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #b8965a;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 8px;
+        }
+
+        .cert-names {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem;
+            color: #b8965a;
+            margin-bottom: 20px;
+        }
+
+        .cert-rings { margin: 15px auto 25px; }
+
+        .cert-for {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.4rem;
+            color: #b8965a;
+            margin-bottom: 5px;
+        }
+
+        .cert-cell-id {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #b8965a;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+        }
+
+        .cert-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.6rem;
+            color: #2d5a3d;
+            margin: 15px 0;
+            padding: 15px 20px;
+            background: rgba(45,90,61,0.05);
+            border-radius: 6px;
+            border-left: 3px solid #2d5a3d;
+            text-align: left;
+        }
+
+        .cert-description {
+            font-size: 1rem;
+            color: #5a6a5a;
+            line-height: 1.7;
+            margin: 20px 0;
+            text-align: left;
+            padding: 0 10px;
+        }
+
+        .cert-footer {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #d4c4a0;
+        }
+
+        .vip-badge {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 6px 20px;
+            background: linear-gradient(135deg, #b8965a, #d4b87a);
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(184,150,90,0.3);
+        }
+
+        .btn-continue {
+            margin-top: 15px;
+            padding: 14px 45px;
+            font-size: 1rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            background: #b8965a;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .btn-continue:hover {
+            background: #a07e48;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(184,150,90,0.3);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 18px; right: 22px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #c5b896;
+            transition: color 0.3s;
+            line-height: 1;
+            z-index: 2;
+        }
+
+        .close-btn:hover { color: #2d5a3d; }
+
+        /* ====== CONFETTI ====== */
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 600px) {
+            .cell { width: 75px; height: 65px; }
+            .personal-cell { width: 75px; height: 65px; }
+            .header-cell { width: 75px; height: 36px; }
+            .row-number { width: 42px; height: 65px; }
+            .header-row { margin-left: 48px; }
+            .cell-label { font-size: 1rem; }
+            .personal-cell-label { font-size: 0.75rem; }
+            h1 { font-size: 3rem; }
+            .from-line { font-size: 1.4rem; }
+            .cert-header { font-size: 1.5rem; letter-spacing: 5px; }
+            .cert-names { font-size: 1.4rem; }
+            .cert-title { font-size: 1.3rem; }
+            .cert-border { padding: 25px 20px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Eucalyptus leaves -->
+    <svg class="leaf leaf-tl" width="220" height="220" viewBox="0 0 220 220" fill="none"><path d="M180 200C160 160 120 130 80 120C60 115 30 118 20 130C10 142 25 160 50 155C75 150 100 135 120 115" stroke="#6b8f71" stroke-width="1.5" fill="none"/><ellipse cx="80" cy="105" rx="22" ry="35" transform="rotate(-30 80 105)" fill="#a3c4a0" opacity="0.6"/><ellipse cx="55" cy="130" rx="18" ry="30" transform="rotate(-50 55 130)" fill="#7daa82" opacity="0.5"/><ellipse cx="110" cy="90" rx="20" ry="32" transform="rotate(-15 110 90)" fill="#b5d4b0" opacity="0.5"/><ellipse cx="35" cy="155" rx="16" ry="26" transform="rotate(-60 35 155)" fill="#8fbf8a" opacity="0.4"/><ellipse cx="130" cy="75" rx="17" ry="28" transform="rotate(-5 130 75)" fill="#c8e0c4" opacity="0.45"/><ellipse cx="65" cy="160" rx="14" ry="22" transform="rotate(-45 65 160)" fill="#6b8f71" opacity="0.35"/></svg>
+    <svg class="leaf leaf-tr" width="200" height="200" viewBox="0 0 200 200" fill="none"><ellipse cx="120" cy="85" rx="22" ry="35" transform="rotate(30 120 85)" fill="#a3c4a0" opacity="0.6"/><ellipse cx="145" cy="110" rx="18" ry="30" transform="rotate(50 145 110)" fill="#7daa82" opacity="0.5"/><ellipse cx="90" cy="70" rx="20" ry="32" transform="rotate(15 90 70)" fill="#b5d4b0" opacity="0.5"/><ellipse cx="165" cy="135" rx="16" ry="26" transform="rotate(60 165 135)" fill="#8fbf8a" opacity="0.4"/><ellipse cx="70" cy="55" rx="17" ry="28" transform="rotate(5 70 55)" fill="#c8e0c4" opacity="0.45"/></svg>
+    <svg class="leaf leaf-bl" width="180" height="180" viewBox="0 0 180 180" fill="none"><ellipse cx="60" cy="80" rx="20" ry="33" transform="rotate(25 60 80)" fill="#a3c4a0" opacity="0.55"/><ellipse cx="90" cy="60" rx="17" ry="28" transform="rotate(40 90 60)" fill="#8fbf8a" opacity="0.45"/><ellipse cx="35" cy="110" rx="15" ry="24" transform="rotate(10 35 110)" fill="#b5d4b0" opacity="0.5"/></svg>
+    <svg class="leaf leaf-br" width="200" height="200" viewBox="0 0 200 200" fill="none"><ellipse cx="100" cy="90" rx="22" ry="36" transform="rotate(-20 100 90)" fill="#a3c4a0" opacity="0.55"/><ellipse cx="70" cy="115" rx="18" ry="30" transform="rotate(-40 70 115)" fill="#8fbf8a" opacity="0.45"/><ellipse cx="130" cy="70" rx="16" ry="26" transform="rotate(-5 130 70)" fill="#b5d4b0" opacity="0.5"/></svg>
+    <svg class="leaf leaf-ml" width="120" height="160" viewBox="0 0 120 160" fill="none"><ellipse cx="60" cy="50" rx="18" ry="30" transform="rotate(-10 60 50)" fill="#a3c4a0" opacity="0.4"/><ellipse cx="45" cy="90" rx="15" ry="25" transform="rotate(-30 45 90)" fill="#8fbf8a" opacity="0.35"/></svg>
+    <svg class="leaf leaf-mr" width="120" height="160" viewBox="0 0 120 160" fill="none"><ellipse cx="60" cy="50" rx="18" ry="30" transform="rotate(10 60 50)" fill="#a3c4a0" opacity="0.4"/><ellipse cx="75" cy="90" rx="15" ry="25" transform="rotate(30 75 90)" fill="#8fbf8a" opacity="0.35"/></svg>
+
+    <h1>Свадебная Лотерея</h1>
+    <div class="from-line">от Сергея & Анастасии</div>
+    <div class="counter" id="counter">Открыто: <span id="openedCount">0</span> из 14</div>
+
+    <div class="game-board" id="gameBoard"></div>
+
+    <div class="divider"></div>
+
+    <div class="personal-label">VIP призы</div>
+    <div class="personal-row" id="personalRow"></div>
+
+    <div style="margin-top: 40px; z-index: 1; position: relative;">
+        <button class="btn-new-game" id="newGameBtn">Начать заново</button>
+    </div>
+
+    <!-- Random certificate modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="certificate-modal">
+            <span class="close-btn" id="closeBtn">&times;</span>
+            <div class="cert-border">
+                <div class="cert-header">Сертификат</div>
+                <div class="cert-names">Сергей + Анастасия</div>
+                <div class="cert-rings">
+                    <svg width="60" height="50" viewBox="0 0 60 50" fill="none"><circle cx="22" cy="30" r="14" stroke="#b8965a" stroke-width="2" fill="none"/><circle cx="38" cy="30" r="14" stroke="#b8965a" stroke-width="2" fill="none"/><path d="M30 10L33 16L30 14L27 16Z" fill="#b8965a"/><circle cx="30" cy="9" r="3" stroke="#b8965a" stroke-width="1.5" fill="none"/></svg>
+                </div>
+                <div class="cert-cell-id" id="cellId">А1</div>
+                <div class="cert-title" id="certTitle"></div>
+                <div class="cert-description" id="certDesc"></div>
+                <div class="cert-footer">
+                    <button class="btn-continue" id="continueBtn">Продолжить игру</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal certificate modal -->
+    <div class="modal-overlay" id="personalModal">
+        <div class="certificate-modal">
+            <span class="close-btn" id="personalCloseBtn">&times;</span>
+            <div class="cert-border">
+                <div class="cert-header">Сертификат</div>
+                <div class="cert-names">Сергей + Анастасия</div>
+                <div class="cert-rings">
+                    <svg width="60" height="50" viewBox="0 0 60 50" fill="none"><circle cx="22" cy="30" r="14" stroke="#b8965a" stroke-width="2" fill="none"/><circle cx="38" cy="30" r="14" stroke="#b8965a" stroke-width="2" fill="none"/><path d="M30 10L33 16L30 14L27 16Z" fill="#b8965a"/><circle cx="30" cy="9" r="3" stroke="#b8965a" stroke-width="1.5" fill="none"/></svg>
+                </div>
+                <div class="cert-for" id="personalFor"></div>
+                <div class="cert-title" id="personalTitle"></div>
+                <div class="cert-description" id="personalDesc"></div>
+                <div class="vip-badge">VIP</div>
+                <div class="cert-footer">
+                    <button class="btn-continue" id="personalContinueBtn">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        var certificates = [
+            { id: 1, title: "Сертификат на субботник", description: "Даёт право вместе с молодожёнами посадить саженцы и внести свой вклад в развитие семейного сада." },
+            { id: 2, title: "Сертификат на ужин", description: "Даёт право на совместный ужин с молодожёнами за их счёт в течение одного месяца после свадьбы." },
+            { id: 3, title: "Сертификат на все праздники", description: "Даёт право присутствовать на всех семейных торжествах молодожёнов, даже если приглашение случайно забыли отправить." },
+            { id: 4, title: "Сертификат на исполнение желания", description: "Даёт право на исполнение одного заветного нематериального желания. Ограничение одно — желание должно соответствовать УК РФ." },
+            { id: 5, title: "Сертификат на ужин и ночлег", description: "Даёт право приехать к молодожёнам в гости, получить вкусный ужин и место для ночлега. Предварительное предупреждение желательно, но не обязательно." },
+            { id: 6, title: "Сертификат на лучшие фотографии", description: "Даёт право получить 10 самых красивых напечатанных фотографий со свадебного дня." },
+            { id: 7, title: "Сертификат «Подарок можно завтра»", description: "Даёт право сегодня не дарить подарок молодожёнам, а перенести этот важный момент на завтра." },
+            { id: 8, title: "Сертификат на встречу рассвета", description: "Даёт право однажды разделить с молодожёнами красивый момент встречи нового дня." },
+            { id: 9, title: "Сертификат на семейный совет", description: "Даёт право один раз в год собрать молодожёнов и вынести важное семейное решение. Решение носит рекомендательный характер." },
+            { id: 10, title: "Сертификат на личного курьера", description: "Даёт право один раз в течение года попросить молодожёнов привезти что-нибудь вкусное из путешествия или другого города." },
+            { id: 11, title: "Сертификат на знакомство с питомцем", description: "Даёт право первым познакомиться с новым членом семьи молодожёнов. Право выбрать имя не предоставляется, но предлагать странные варианты разрешается." },
+            { id: 12, title: "Сертификат на семейный кинопросмотр", description: "Даёт право один раз пригласить молодожёнов на совместный просмотр фильма. Выбор фильма остаётся за владельцем сертификата." },
+            { id: 13, title: "Сертификат на семейного психолога", description: "Даёт право выслушать семейную ситуацию молодожёнов и дать им совет. Ответственность за принятые решения сертификатом не предусмотрена." },
+            { id: 14, title: "Сертификат на эвакуацию молодожёнов", description: "Даёт право однажды забрать новоиспечённую семейную пару с любого праздника, если веселье вышло из-под контроля." }
+        ];
+
+        var personalCerts = [
+            { name: "Ширяев Андрей", forText: "Для: Ширяева Андрея", title: "Сертификат на личного помощника жениха", description: "Даёт право один день полностью посвятить себя помощи жениху: выполнять поручения, поддерживать морально и быть главным человеком по решению бытовых вопросов." },
+            { name: "Амелин Артём", forText: "Для: Артёма Амелина", title: "Сертификат на мужской день с женихом", description: "Даёт право провести любой день на настоящей мужской рыбалке с женихом. Удочки, разговоры по душам и истории «а вот раньше рыба были больше» входят в комплект." },
+            { name: "Ксюша, Даша, Юля", forText: "Для: Ксюши Стрекаловой / Даши Ширяевой / Юли Тхир / Юли Хлыстовой", title: "Сертификат на экстренную связь с невестой", description: "Даёт право в течение месяца рассчитывать на то, что невеста всегда возьмёт трубку или перезвонит в течение 5 минут. Исключение — отсутствие связи и семейные обстоятельства." },
+            { name: "Минчуковы, Ковалёвы", forText: "Для: Минчуковых / Ковалевых", title: "Сертификат на путешествие в Рязань", description: "Даёт право отправиться вместе с молодожёнами в незабываемое путешествие в Рязань. Приключения, фото на память и семейные истории гарантированы." },
+            { name: "Владимир, Сергей", forText: "Для: Владимира Мороза / Сергея Сидорова", title: "Сертификат на покос семейной травы", description: "Даёт право однажды приехать на участок и проявить себя настоящим мастером газонного искусства. Трава будет скошена, а уважение хозяев — получено." }
+        ];
+
+        var COLS = ['А', 'Б', 'В', 'Г'];
+        var ROWS = [1, 2, 3, 4];
+        var pool = [];
+        var openedCount = 0;
+
+        var boardEl = document.getElementById('gameBoard');
+        var openedEl = document.getElementById('openedCount');
+        var modalEl = document.getElementById('modal');
+        var cellIdEl = document.getElementById('cellId');
+        var certTitleEl = document.getElementById('certTitle');
+        var certDescEl = document.getElementById('certDesc');
+        var personalModalEl = document.getElementById('personalModal');
+        var personalForEl = document.getElementById('personalFor');
+        var personalTitleEl = document.getElementById('personalTitle');
+        var personalDescEl = document.getElementById('personalDesc');
+
+        function shuffle(arr) {
+            var a = arr.slice();
+            for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+            }
+            return a;
+        }
+
+        function buildBoard() {
+            boardEl.innerHTML = '';
+            var headerRow = document.createElement('div');
+            headerRow.className = 'header-row';
+            for (var c = 0; c < COLS.length; c++) {
+                var h = document.createElement('div');
+                h.className = 'header-cell';
+                h.textContent = COLS[c];
+                headerRow.appendChild(h);
+            }
+            boardEl.appendChild(headerRow);
+
+            for (var r = 0; r < ROWS.length; r++) {
+                var rowDiv = document.createElement('div');
+                rowDiv.className = 'board-row';
+                var numDiv = document.createElement('div');
+                numDiv.className = 'row-number';
+                numDiv.textContent = ROWS[r];
+                rowDiv.appendChild(numDiv);
+
+                for (var c2 = 0; c2 < COLS.length; c2++) {
+                    (function(col, row) {
+                        var cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.innerHTML = '<span class="cell-label">' + col + row + '</span>';
+                        cell.addEventListener('click', function() {
+                            if (cell.classList.contains('opened')) return;
+                            if (pool.length === 0) return;
+                            var cert = pool.pop();
+                            cell.classList.add('opened');
+                            openedCount++;
+                            openedEl.textContent = openedCount;
+                            cell.querySelector('.cell-label').textContent = '#' + cert.id;
+                            cellIdEl.textContent = col + row;
+                            certTitleEl.textContent = cert.title;
+                            certDescEl.textContent = cert.description;
+                            modalEl.classList.add('active');
+                            createConfetti();
+                        });
+                        rowDiv.appendChild(cell);
+                    })(COLS[c2], ROWS[r]);
+                }
+                boardEl.appendChild(rowDiv);
+            }
+        }
+
+        function buildPersonal() {
+            var row = document.getElementById('personalRow');
+            row.innerHTML = '';
+            for (var i = 0; i < personalCerts.length; i++) {
+                (function(cert) {
+                    var cell = document.createElement('div');
+                    cell.className = 'personal-cell';
+                    cell.innerHTML = '<span class="personal-cell-label">' + cert.name + '</span>';
+                    cell.addEventListener('click', function() {
+                        personalForEl.textContent = cert.forText;
+                        personalTitleEl.textContent = cert.title;
+                        personalDescEl.textContent = cert.description;
+                        personalModalEl.classList.add('active');
+                        createConfetti();
+                    });
+                    row.appendChild(cell);
+                })(personalCerts[i]);
+            }
+        }
+
+        function startNewGame() {
+            pool = shuffle(certificates);
+            openedCount = 0;
+            openedEl.textContent = '0';
+            buildBoard();
+        }
+
+        function closeModal() { modalEl.classList.remove('active'); }
+        function closePersonalModal() { personalModalEl.classList.remove('active'); }
+
+        function createConfetti() {
+            var colors = ['#b8965a', '#d4c4a0', '#2d5a3d', '#a3c4a0', '#c8e0c4', '#f5f2eb'];
+            for (var i = 0; i < 35; i++) {
+                (function(idx) {
+                    setTimeout(function() {
+                        var c = document.createElement('div');
+                        c.className = 'confetti';
+                        c.style.left = Math.random() * 100 + 'vw';
+                        c.style.top = '-10px';
+                        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                        c.style.width = (Math.random() * 8 + 4) + 'px';
+                        c.style.height = (Math.random() * 8 + 4) + 'px';
+                        document.body.appendChild(c);
+                        setTimeout(function() { c.remove(); }, 3000);
+                    }, idx * 40);
+                })(i);
+            }
+        }
+
+        document.getElementById('newGameBtn').addEventListener('click', startNewGame);
+        document.getElementById('closeBtn').addEventListener('click', closeModal);
+        document.getElementById('continueBtn').addEventListener('click', closeModal);
+        document.getElementById('personalCloseBtn').addEventListener('click', closePersonalModal);
+        document.getElementById('personalContinueBtn').addEventListener('click', closePersonalModal);
+
+        modalEl.addEventListener('click', function(e) { if (e.target === modalEl) closeModal(); });
+        personalModalEl.addEventListener('click', function(e) { if (e.target === personalModalEl) closePersonalModal(); });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') { closeModal(); closePersonalModal(); }
+        });
+
+        startNewGame();
+        buildPersonal();
+    })();
+    </script>
+</body>
+</html>
